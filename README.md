@@ -55,3 +55,7 @@ This repository accompanies the IUI 2027 paper *Creo: From One-Shot Image Genera
 - Image generation and editing use the OpenAI API. Style and mood suggestions, palette generation, light detection and estimation, chiaroscuro conversion, and lighting fallbacks use Gemini through Google's OpenAI-compatible endpoint (`generativelanguage.googleapis.com/v1beta/openai/`).
 - The `sketch-images` storage bucket is created with public read and write policies so the prototype works without accounts. Tighten these policies before deploying publicly.
 - Never commit your `.env` file or API keys. `.env` is listed in `.gitignore`.
+
+## License
+
+Released under the [MIT License](LICENSE).
