@@ -104,12 +104,7 @@ Creo uses two kinds of keys, and they go in different places:
 
 Type a prompt (for example, "a kitten on a rooftop in Paris") and submit it. After a short wait, the Viewpoint stage shows a set of sketches. Pick one and continue through Composition, Color, Lighting, and Style.
 
-If a stage shows an error or never finishes:
-
-- Check the Edge Function logs in the Supabase dashboard under **Edge Functions > (function name) > Logs**, or run `supabase logs --remote --service functions`.
-- A 429 error from OpenAI means the account has no API credit. A 401 error means a key is wrong or the secret name is misspelled.
-- If the browser console shows that Supabase requests fail, check the three values in `.env` and restart `npm run dev`. Vite reads `.env` only at startup.
-- A 503 error from Gemini means its servers are busy. Try again; color palettes fall back to defaults when this happens.
+If a stage shows an error or never finishes, check the Edge Function logs in the Supabase dashboard under **Edge Functions > (function name) > Logs**.
 
 ## Notes
 
