@@ -1,5 +1,9 @@
 # Creo
 
+![Creo compared with one-shot generation. Top: a prompt is rewritten into a long hidden prompt and rendered as a finished photo in one step. Bottom: Creo goes through viewpoint, composition, color, lighting, and style stages, from a line sketch to a rendered room.](docs/teaser.png)
+
+*Current text-to-image systems (top) expand the prompt with unrequested details and render a finished image right away. Creo (bottom) goes from rough sketches to high-resolution images, and the user decides viewpoint, composition, color, lighting, and style at successive stages.*
+
 Creo is a multi-stage image generation system for progressive visual ideation. Instead of rendering a fully finished image from a prompt, Creo lets users decide viewpoint, composition, color, lighting, and style in separate stages, working with sketch-like intermediate representations and revising earlier decisions while later ones are re-applied.
 
 This repository accompanies the IUI 2027 paper *Creo: From One-Shot Image Generation to Progressive, Co-Creative Ideation*.
