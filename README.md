@@ -20,7 +20,7 @@ This repository accompanies the IUI 2027 paper *Creo: From One-Shot Image Genera
 - Node.js 18+ and npm
 - A Supabase project (database, storage, and Edge Functions)
 - The [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) (`brew install supabase/tap/supabase` on macOS). The commands below are for CLI v3.
-- An OpenAI API key with access to `gpt-image-2.6-flare` and the GPT-4.1/GPT-4o models (see [Models and APIs](#models-and-apis)). The OpenAI account needs API credit; image generation fails with a 429 error without it.
+- An OpenAI API key with access to `gpt-image-2.6-flare` and the GPT-4.1/GPT-4o models (see [Models and APIs](#models-and-apis)).
 - A Google Gemini API key (from [Google AI Studio](https://aistudio.google.com/apikey)).
 
 ## Setup
@@ -61,7 +61,7 @@ Run all commands from the root of this repository.
 
 4. Add your OpenAI and Gemini API keys as Supabase Edge Function secrets (not in `.env`), then deploy the functions.
 
-   - OpenAI key: create one at [platform.openai.com/api-keys](https://platform.openai.com/api-keys). The account needs API credit (see Requirements).
+   - OpenAI key: create one at [platform.openai.com/api-keys](https://platform.openai.com/api-keys). The account needs API credit.
    - Gemini key: create one at [Google AI Studio](https://aistudio.google.com/apikey).
 
    In the Supabase dashboard, go to **Edge Functions > Secrets** and add two secrets named exactly `OPENAI_API_KEY` and `GEMINI_API_KEY`, or run `supabase secrets set OPENAI_API_KEY=... GEMINI_API_KEY=...`. Then deploy:
