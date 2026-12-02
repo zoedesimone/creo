@@ -53,7 +53,8 @@ This repository accompanies the IUI 2027 paper *Creo: From One-Shot Image Genera
 ## Notes
 
 - Image generation and editing use the OpenAI API. Style and mood suggestions, palette generation, light detection and estimation, chiaroscuro conversion, and lighting fallbacks use Gemini through Google's OpenAI-compatible endpoint (`generativelanguage.googleapis.com/v1beta/openai/`).
-- The `sketch-images` storage bucket is created with public read and write policies so the prototype works without accounts. Tighten these policies before deploying publicly.
+- Creo has no user accounts. The Edge Functions accept unauthenticated calls (`verify_jwt = false` in `supabase/config.toml`), so anyone who has your deployment's URL can run them and use your OpenAI and Gemini credits. Add authentication before deploying publicly.
+- The `sketch-images` storage bucket allows public reads and uploads, since the browser uploads images and masks without signing in. Files cannot be overwritten, and uploads are limited to PNG, JPEG, and WebP images up to 20 MB.
 - Never commit your `.env` file or API keys. `.env` is listed in `.gitignore`.
 
 ## License
