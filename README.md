@@ -4,6 +4,19 @@ Creo is a multi-stage image generation system for progressive visual ideation. I
 
 This repository accompanies the IUI 2027 paper *Creo: From One-Shot Image Generation to Progressive, Co-Creative Ideation*.
 
+## Model updates since the study
+
+Some models used in the paper's study have since been deprecated or shut down by their providers, so this release calls newer models. The prompts and the stage logic are unchanged, but generated images will differ from those in the paper.
+
+| Used for | Model in the study | Model in this release | Reason |
+|---|---|---|---|
+| Image generation and editing (all stages) | `gpt-image-1.5` | `gpt-image-2.6-flare` | OpenAI shut down `gpt-image-1.5` on December 1, 2026. |
+| Layer decomposition (start from an image) | `gpt-image-1` | `gpt-image-2.6-flare` | OpenAI shut down `gpt-image-1` in October 2026. |
+| Palettes, style suggestions, light detection and estimation | Gemini 2.5 Flash and Flash-Lite | `gemini-flash-latest` and `gemini-flash-lite-latest` | Google no longer offers the 2.5 models to new API keys. The aliases always point to Google's current Flash models. |
+| Prompt construction, refinement suggestions, color autocomplete | GPT-4.1, GPT-4.1-mini, GPT-4o | Unchanged | Still available, but OpenAI plans to shut them down on January 14, 2027. After that, replace them in `supabase/functions/` with current models. |
+
+The `gpt-image-2.6` models do not accept the `input_fidelity` parameter, so it was removed from the image requests.
+
 ## Structure
 
 - `src/`: React + TypeScript front end (Vite, Tailwind, shadcn/ui).
@@ -16,10 +29,8 @@ This repository accompanies the IUI 2027 paper *Creo: From One-Shot Image Genera
 - Node.js 18+ and npm
 - A Supabase project (database, storage, and Edge Functions)
 - The [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) (`brew install supabase/tap/supabase` on macOS). The commands below are for CLI v3.
-- An OpenAI API key with access to `gpt-image-2.6-flare` and the GPT-4.1/GPT-4o models. The OpenAI account needs API credit; image generation fails with a 429 error without it.
-  - The study in the paper used `gpt-image-1.5` and `gpt-image-1`, which OpenAI shut down in 2026, so this release uses `gpt-image-2.6-flare`. Results will differ from the paper's figures.
-  - OpenAI plans to shut down GPT-4.1, GPT-4.1-mini, and GPT-4o on January 14, 2027. After that, replace them in `supabase/functions/` with current models.
-- A Google Gemini API key (from [Google AI Studio](https://aistudio.google.com/apikey)). Creo uses the `gemini-flash-latest` and `gemini-flash-lite-latest` aliases, which point to Google's current Flash models. The study in the paper used Gemini 2.5 Flash, which Google no longer offers to new API keys.
+- An OpenAI API key with access to `gpt-image-2.6-flare` and the GPT-4.1/GPT-4o models (see [Model updates since the study](#model-updates-since-the-study)). The OpenAI account needs API credit; image generation fails with a 429 error without it.
+- A Google Gemini API key (from [Google AI Studio](https://aistudio.google.com/apikey)).
 
 ## Setup
 
