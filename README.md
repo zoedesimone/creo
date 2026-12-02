@@ -40,12 +40,10 @@ Run all commands from the root of this repository.
 
 Creo uses two kinds of keys, and they go in different places:
 
-| Key | Where it goes | Visible in the browser? |
-|---|---|---|
-| Supabase project ID, URL, and publishable (anon) key | `.env` in this repository (step 2) | Yes. Vite includes every `VITE_` variable in the front-end code, so these must be public keys only. |
-| OpenAI and Gemini API keys | Supabase Edge Function secrets (step 4) | No. Only the Edge Functions can read them. |
-
-Never put the OpenAI key, the Gemini key, the Supabase secret key, the service-role key, or the database password in `.env`. Anything in `.env` is shipped to every visitor's browser.
+| Key | Where it goes |
+|---|---|
+| Supabase project ID, URL, and publishable (anon) key | `.env` in this repository (step 2) |
+| OpenAI and Gemini API keys | Supabase Edge Function secrets (step 4) |
 
 ### Steps
 
@@ -69,7 +67,7 @@ Never put the OpenAI key, the Gemini key, the Supabase secret key, the service-r
    VITE_SUPABASE_PUBLISHABLE_KEY="sb_publishable_..."            # Publishable key, or the legacy "anon public" key
    ```
 
-   `.env` is listed in `.gitignore`, so git does not track it. Do not rename it to a name that is not ignored, and do not remove that rule.
+   `.env` is listed in `.gitignore`.
 
 3. Log in to Supabase, link this repository to your project, and apply the migrations, which create the `sketch-images` storage bucket:
 
@@ -86,13 +84,13 @@ Never put the OpenAI key, the Gemini key, the Supabase secret key, the service-r
    - OpenAI key: create one at [platform.openai.com/api-keys](https://platform.openai.com/api-keys). The account needs API credit (see Requirements).
    - Gemini key: create one at [Google AI Studio](https://aistudio.google.com/apikey).
 
-   In the Supabase dashboard, go to **Edge Functions > Secrets** and add two secrets named exactly `OPENAI_API_KEY` and `GEMINI_API_KEY`. (You can also run `supabase secrets set OPENAI_API_KEY=... GEMINI_API_KEY=...`, but that saves the keys in your shell history.) Then deploy:
+   In the Supabase dashboard, go to **Edge Functions > Secrets** and add two secrets named exactly `OPENAI_API_KEY` and `GEMINI_API_KEY`. (or run `supabase secrets set OPENAI_API_KEY=... GEMINI_API_KEY=...`) Then deploy:
 
    ```sh
    supabase functions deploy --use-api
    ```
 
-   `--use-api` bundles the functions on Supabase's servers, so Docker is not needed. `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` are provided to Edge Functions by Supabase automatically; do not add them yourself.
+   `--use-api` bundles the functions on Supabase's servers, so Docker is not needed. `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` are provided to Edge Functions by Supabase automatically.
 
 5. Start the development server:
 
@@ -112,11 +110,6 @@ If a stage shows an error or never finishes:
 - A 429 error from OpenAI means the account has no API credit. A 401 error means a key is wrong or the secret name is misspelled.
 - If the browser console shows that Supabase requests fail, check the three values in `.env` and restart `npm run dev`. Vite reads `.env` only at startup.
 - A 503 error from Gemini means its servers are busy. Try again; color palettes fall back to defaults when this happens.
-
-### Before you commit or share
-
-- Run `git status` and make sure `.env` is not listed.
-- Do not paste API keys into issues, screenshots, or code. If a key leaks, revoke it at the provider and create a new one.
 
 ## Notes
 
