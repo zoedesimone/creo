@@ -15,8 +15,9 @@ This repository accompanies the IUI 2027 paper *Creo: From One-Shot Image Genera
 
 - Node.js 18+ and npm
 - A Supabase project (database, storage, and Edge Functions)
-- An OpenAI API key with access to `gpt-image-1.5`, `gpt-image-1`, and the GPT-4.1/GPT-4o models
-- A Google Gemini API key (from [Google AI Studio](https://aistudio.google.com/apikey)) with access to Gemini 2.5 Flash and Flash-Lite
+- The [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) (`brew install supabase/tap/supabase` on macOS). The commands below are for CLI v3.
+- An OpenAI API key with access to `gpt-image-1.5`, `gpt-image-1`, and the GPT-4.1/GPT-4o models. The OpenAI account needs API credit; image generation fails with a 429 error without it.
+- A Google Gemini API key (from [Google AI Studio](https://aistudio.google.com/apikey)). Creo uses the `gemini-flash-latest` and `gemini-flash-lite-latest` aliases, which point to Google's current Flash models. The study in the paper used Gemini 2.5 Flash, which Google no longer offers to new API keys.
 
 ## Setup
 
@@ -26,20 +27,21 @@ This repository accompanies the IUI 2027 paper *Creo: From One-Shot Image Genera
    npm install
    ```
 
-2. Create a Supabase project, then copy `.env.example` to `.env` and fill in your project's ID, URL, and anon (publishable) key.
+2. Create a Supabase project, then copy `.env.example` to `.env` and fill in your project's ID, URL, and publishable (anon) key from the project's settings. Do not use the secret or service-role key here.
 
-3. Set `project_id` in `supabase/config.toml` to your project ID, then link the project and apply the migration with the Supabase CLI:
+3. Log in, link the project, and apply the migrations, which create the `sketch-images` storage bucket:
 
    ```sh
+   supabase login
    supabase link --project-ref your-supabase-project-id
-   supabase db push
+   supabase db push --remote
    ```
 
-4. Set the Edge Function secrets and deploy the functions:
+4. Set the Edge Function secrets (or add them in the Supabase dashboard under Edge Functions > Secrets) and deploy the functions. `--use-api` bundles the functions on Supabase's servers, so Docker is not needed:
 
    ```sh
    supabase secrets set OPENAI_API_KEY=... GEMINI_API_KEY=...
-   supabase functions deploy
+   supabase functions deploy --use-api
    ```
 
    `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` are provided to Edge Functions by Supabase automatically.

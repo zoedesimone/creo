@@ -48,3 +48,6 @@ verify_jwt = false
 
 [functions.estimate-lighting]
 verify_jwt = false
+
+[functions.detect-scene-lights]
+verify_jwt = false
