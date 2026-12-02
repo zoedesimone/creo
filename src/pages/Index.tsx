@@ -30,6 +30,7 @@ import { BackgroundTaskIndicator, type BackgroundTask } from "@/components/Backg
 import { ColorPaletteSelector } from "@/components/ColorPaletteSelector";
 import { AIColorPaletteSelector } from "@/components/AIColorPaletteSelector";
 import { toast } from "sonner";
+import { lockColors } from "@/lib/colorLock";
 import {
   type AppliedStageSettings,
   type RefinementStageSettings,
@@ -215,6 +216,7 @@ const Index = () => {
   const [isConvertingChiaroscuro, setIsConvertingChiaroscuro] = useState(false);
   const [lightingSettings, setLightingSettings] = useState<any | null>(null);
   const [isApplyingLighting, setIsApplyingLighting] = useState(false);
+  const [preserveLightingColors, setPreserveLightingColors] = useState(true);
   const [lightSources, setLightSources] = useState<import("@/components/LightingEditor").LightSource[]>([{
     id: '1', name: 'Light 1', lightX: 0.7, lightY: 0.3, angle: 135, lightType: 'directional', coneAngle: 30, intensity: 70
   }]);
@@ -1560,6 +1562,25 @@ const Index = () => {
     handleApplyLighting(lightSources, regionPrompt);
   };
 
+  // Restore the Color-stage colors in a lit image, keeping the model's lighting.
+  // Returns a storage URL (or a data URL if the upload fails).
+  const restoreColorsAfterLighting = async (referenceUrl: string, litUrl: string): Promise<string> => {
+    if (!preserveLightingColors) return litUrl;
+    try {
+      const lockedDataUrl = await lockColors(referenceUrl, litUrl);
+      const blob = await (await fetch(lockedDataUrl)).blob();
+      const filename = `lighting-colorlock-${Date.now()}-${crypto.randomUUID()}.png`;
+      const { error: uploadError } = await supabase.storage
+        .from("sketch-images")
+        .upload(filename, blob, { contentType: "image/png", cacheControl: "3600" });
+      if (uploadError) return lockedDataUrl;
+      return supabase.storage.from("sketch-images").getPublicUrl(filename).data.publicUrl;
+    } catch (err) {
+      console.warn("Color lock failed, keeping the model's colors:", err);
+      return litUrl;
+    }
+  };
+
   const handleApplyLighting = async (lightSources: any[], customPrompt?: string) => {
     if (!currentImage) {toast.error("No image available");return;}
     setIsApplyingLighting(true);
@@ -1591,7 +1612,7 @@ const Index = () => {
         body: { imageUrl: opaqueProcessed, lightSources, aspectRatio, customPrompt }
       });
       if (error) throw error;
-      processedImage = data.imageUrl;
+      processedImage = await restoreColorsAfterLighting(opaqueProcessed, data.imageUrl);
 
       // Compute diff against original current image
       const diffUrl = await computeDiff(currentImage, processedImage);
@@ -1767,6 +1788,7 @@ const Index = () => {
           const lightCount = settings.lighting.lightSources?.length || 0;
           const refDesc = originalLitImage ? 'matching shadows & direction from previous lighting layer' : 'applying light sources from scratch';
           toast.info(`💡 Lighting: ${refDesc} (${lightCount} light source${lightCount !== 1 ? 's' : ''})`);
+          const lightingInputImage = workingImage;
           const { data, error } = await supabase.functions.invoke("apply-lighting", {
             body: {
               imageUrl: workingImage,
@@ -1776,7 +1798,7 @@ const Index = () => {
             }
           });
           if (error) throw error;
-          workingImage = data.imageUrl;
+          workingImage = await restoreColorsAfterLighting(lightingInputImage, data.imageUrl);
 
           const newItem: HistoryItem = {
             id: `img-${Date.now()}-lighting`,
@@ -2102,6 +2124,8 @@ const Index = () => {
     onActiveLightChange={setActiveLightId}
     onApply={handleApplyLighting}
     isApplying={isApplyingLighting}
+    preserveColors={preserveLightingColors}
+    onPreserveColorsChange={setPreserveLightingColors}
     currentImage={currentImage}
     onStartRegionSelect={handleStartRegionSelect} />;
 

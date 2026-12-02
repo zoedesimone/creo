@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -77,6 +78,8 @@ interface LightingControlsProps {
   isApplying: boolean;
   currentImage?: string | null;
   onStartRegionSelect?: (object: DetectedObject) => void;
+  preserveColors?: boolean;
+  onPreserveColorsChange?: (value: boolean) => void;
 }
 
 export const LightingControls = ({
@@ -88,6 +91,8 @@ export const LightingControls = ({
   isApplying,
   currentImage,
   onStartRegionSelect,
+  preserveColors = true,
+  onPreserveColorsChange,
 }: LightingControlsProps) => {
   const [customPrompt, setCustomPrompt] = useState("");
   const [detectedObjects, setDetectedObjects] = useState<DetectedObject[]>([]);
@@ -195,6 +200,24 @@ export const LightingControls = ({
           {(lightSources[0]?.exposure ?? 0) > 15 ? 'Brighter' : (lightSources[0]?.exposure ?? 0) < -15 ? 'Darker' : 'Neutral'}
         </p>
       </div>
+
+      {onPreserveColorsChange && (
+        <div className="pb-3">
+          <div className="flex items-center justify-between">
+            <Label htmlFor="preserve-colors" className="text-xs font-medium">
+              Preserve colors
+            </Label>
+            <Switch
+              id="preserve-colors"
+              checked={preserveColors}
+              onCheckedChange={onPreserveColorsChange}
+            />
+          </div>
+          <p className="text-xs text-muted-foreground mt-1">
+            Keeps the colors from the Color stage and only adds light and shadow. Turn off for colored light, such as sunset.
+          </p>
+        </div>
+      )}
 
       <p className="text-[11px] text-muted-foreground pb-2">
         Use any combination of the sections below to describe your lighting. All are optional.
