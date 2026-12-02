@@ -74,8 +74,8 @@ serve(async (req) => {
     const synthesizedPrompt = analysisData.choices[0].message.content;
     console.log('Synthesized prompt:', synthesizedPrompt);
 
-    // Step 2: Generate high-res composite using gpt-image-1
-    console.log('Step 2: Generating high-res composite with gpt-image-1...');
+    // Step 2: Generate high-res composite with the OpenAI image model
+    console.log('Step 2: Generating high-res composite with the OpenAI image model...');
     
     // Fetch the color image and convert to PNG with alpha channel
     const colorImageResponse = await fetch(colorUrl);
@@ -102,10 +102,9 @@ serve(async (req) => {
     const formData = new FormData();
     formData.append('image', new Blob([colorImageBuffer], { type: 'image/png' }), 'color.png');
     formData.append('prompt', finalPrompt + ' Do NOT change composition, layout, or spatial arrangement.');
-    formData.append('model', 'gpt-image-1.5');
+    formData.append('model', 'gpt-image-2.6-flare');
     formData.append('size', size);
     formData.append('quality', 'high');
-    formData.append('input_fidelity', 'high');
     formData.append('output_format', 'png');
 
     const generateResponse = await fetch('https://api.openai.com/v1/images/edits', {

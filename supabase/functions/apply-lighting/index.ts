@@ -382,12 +382,11 @@ Deno.serve(async (req) => {
         const imageBlob2 = await srcRes2.blob();
 
         const form2 = new FormData();
-        form2.append('model', 'gpt-image-1.5');
+        form2.append('model', 'gpt-image-2.6-flare');
         form2.append('image', new File([imageBlob2], 'input.png', { type: 'image/png' }));
         form2.append('prompt', analyzedPrompt);
         form2.append('size', imageSize);
         form2.append('n', '1');
-        form2.append('input_fidelity', 'high');
         form2.append('output_format', 'png');
 
         const fallbackResp = await fetch('https://api.openai.com/v1/images/edits', {
@@ -438,7 +437,7 @@ Deno.serve(async (req) => {
 
     // Try OpenAI first if API key is available with retry logic
     if (OPENAI_API_KEY) {
-      console.log('Using OpenAI gpt-image-1 as primary provider');
+      console.log('Using OpenAI image model as primary provider');
       let lastOpenAIError: Error | null = null;
       
       // Retry logic for transient OpenAI errors (500s)
@@ -459,12 +458,11 @@ Deno.serve(async (req) => {
           }
 
           const form = new FormData();
-          form.append('model', 'gpt-image-1.5');
+          form.append('model', 'gpt-image-2.6-flare');
           form.append('image', new File([imageBlob], 'input.png', { type: 'image/png' }));
           form.append('prompt', prompt);
           form.append('size', imageSize);
           form.append('n', '1');
-          form.append('input_fidelity', 'high');
           form.append('output_format', 'png');
           
           // If mask provided, add it for surgical masked editing
@@ -481,7 +479,7 @@ Deno.serve(async (req) => {
           }
           
           console.log(`Sending request to OpenAI (${maskUrl ? 'with mask' : 'no mask'} for lighting):`, {
-            model: 'gpt-image-1',
+            model: 'gpt-image-2.6-flare',
             size: imageSize,
             promptLength: prompt.length,
             imageSize: imageBlob.size,

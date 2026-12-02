@@ -61,13 +61,12 @@ serve(async (req) => {
 
         // Create form data for OpenAI API
         const formData = new FormData();
-        formData.append("model", "gpt-image-1.5");
+        formData.append("model", "gpt-image-2.6-flare");
         formData.append("image", inputImageBlob, "image.png");
         formData.append("mask", maskBlob, "mask.png");
         formData.append("prompt", userPrompt);
         formData.append("size", imageSize);
         formData.append("n", "1");
-        formData.append("input_fidelity", "high");
         formData.append("output_format", "png");
 
         const editResponse = await fetch("https://api.openai.com/v1/images/edits", {

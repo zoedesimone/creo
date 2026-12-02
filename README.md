@@ -16,7 +16,9 @@ This repository accompanies the IUI 2027 paper *Creo: From One-Shot Image Genera
 - Node.js 18+ and npm
 - A Supabase project (database, storage, and Edge Functions)
 - The [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) (`brew install supabase/tap/supabase` on macOS). The commands below are for CLI v3.
-- An OpenAI API key with access to `gpt-image-1.5`, `gpt-image-1`, and the GPT-4.1/GPT-4o models. The OpenAI account needs API credit; image generation fails with a 429 error without it.
+- An OpenAI API key with access to `gpt-image-2.6-flare` and the GPT-4.1/GPT-4o models. The OpenAI account needs API credit; image generation fails with a 429 error without it.
+  - The study in the paper used `gpt-image-1.5` and `gpt-image-1`, which OpenAI shut down in 2026, so this release uses `gpt-image-2.6-flare`. Results will differ from the paper's figures.
+  - OpenAI plans to shut down GPT-4.1, GPT-4.1-mini, and GPT-4o on January 14, 2027. After that, replace them in `supabase/functions/` with current models.
 - A Google Gemini API key (from [Google AI Studio](https://aistudio.google.com/apikey)). Creo uses the `gemini-flash-latest` and `gemini-flash-lite-latest` aliases, which point to Google's current Flash models. The study in the paper used Gemini 2.5 Flash, which Google no longer offers to new API keys.
 
 ## Setup

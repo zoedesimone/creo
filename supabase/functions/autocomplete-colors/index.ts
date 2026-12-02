@@ -179,10 +179,9 @@ serve(async (req) => {
           formData.append("mask", new Blob([maskBuffer], { type: "image/png" }), "mask.png");
         }
         formData.append("prompt", editPrompt);
-        formData.append("model", "gpt-image-1.5");
+        formData.append("model", "gpt-image-2.6-flare");
         formData.append("n", "1");
         formData.append("size", acSize);
-        formData.append("input_fidelity", "high");
         formData.append("output_format", "png");
 
         const openaiResponse = await fetch("https://api.openai.com/v1/images/edits", {
@@ -332,10 +331,9 @@ CRITICAL RULES:
       // Send the CLEAN base image (without user strokes) to the Edits API
       formData.append("image", new Blob([cleanImageBuffer], { type: "image/png" }), "image.png");
       formData.append("prompt", editPrompt);
-      formData.append("model", "gpt-image-1.5");
+      formData.append("model", "gpt-image-2.6-flare");
       formData.append("n", "1");
       formData.append("size", acSize);
-      formData.append("input_fidelity", "high");
       formData.append("output_format", "png");
 
       console.log("Calling Edits API with vision-derived color map, prompt length:", editPrompt.length);
@@ -401,10 +399,9 @@ CRITICAL RULES:
         formData.append("mask", new Blob([maskBuffer], { type: "image/png" }), "mask.png");
       }
       formData.append("prompt", prompt);
-      formData.append("model", "gpt-image-1.5");
+      formData.append("model", "gpt-image-2.6-flare");
       formData.append("n", "1");
       formData.append("size", acSize);
-      formData.append("input_fidelity", "high");
       formData.append("output_format", "png");
 
       console.log("Calling OpenAI Edits API (no reference, hasMask:", hasMask, ") with prompt:", prompt);

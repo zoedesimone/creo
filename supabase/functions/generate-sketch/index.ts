@@ -50,7 +50,7 @@ Requirements:
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "gpt-image-1.5",
+        model: "gpt-image-2.6-flare",
         prompt: sketchPrompt,
         size: imageSize,
         n: 1,
@@ -65,7 +65,7 @@ Requirements:
     }
 
     const data = await response.json();
-    // gpt-image-1 always returns base64 in b64_json field
+    // GPT Image models return base64 in the b64_json field
     const b64Image = data.data[0].b64_json;
 
     // Upload to Supabase Storage instead of returning base64

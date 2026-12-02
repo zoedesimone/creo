@@ -190,11 +190,10 @@ Deno.serve(async (req) => {
 
         const imageSize = `${dimensions.width}x${dimensions.height}`;
         const form = new FormData();
-        form.append('model', 'gpt-image-1.5');
+        form.append('model', 'gpt-image-2.6-flare');
         form.append('prompt', prompt);
         form.append('image', new File([imageBlob], 'input.png', { type: 'image/png' }));
         form.append('size', imageSize);
-        form.append('input_fidelity', 'high');
         form.append('output_format', 'png');
 
         const oaiResp = await fetch('https://api.openai.com/v1/images/edits', {

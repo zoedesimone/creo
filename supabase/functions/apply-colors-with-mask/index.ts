@@ -63,10 +63,9 @@ serve(async (req) => {
     const prompt = `Color the sketch in the masked area using solid color regions like a modern coloring book using ONLY these specific hex colors: ${colorList}. Keep the sketch unchanged but add color to the sketch in the masked regions only.`;
     
     formData.append("prompt", prompt);
-    formData.append("model", "gpt-image-1.5");
+    formData.append("model", "gpt-image-2.6-flare");
     formData.append("n", "1");
     formData.append("size", imageSize);
-    formData.append("input_fidelity", "high");
     formData.append("output_format", "png");
 
     console.log("Calling OpenAI with prompt:", prompt);

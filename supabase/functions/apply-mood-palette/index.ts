@@ -125,12 +125,11 @@ serve(async (req) => {
         // We need to use a separate approach: re-invoke without reference
         const inputImageBlob = await fetch(imageUrl.startsWith("data:") ? imageUrl : imageUrl).then((r) => r.blob());
         const formData = new FormData();
-        formData.append("model", "gpt-image-1.5");
+        formData.append("model", "gpt-image-2.6-flare");
         formData.append("image", inputImageBlob, "image.png");
         formData.append("prompt", `Apply the exact same visual style, artistic technique, textures, color grading, and overall aesthetic as closely as possible. Maintain the same composition, subjects, poses, and layout. Preserve the overall color palette and mood. Do not add, remove, or reposition any objects. Keep ${aspectRatio} format (${imageSize}).`);
         formData.append("size", imageSize);
         formData.append("n", "1");
-        formData.append("input_fidelity", "high");
 
         const fallbackResp = await fetch("https://api.openai.com/v1/images/edits", {
           method: "POST",
@@ -187,12 +186,11 @@ serve(async (req) => {
       const inputImageBlob = await fetch(imageUrl).then((r) => r.blob());
 
       const formData = new FormData();
-      formData.append("model", "gpt-image-1.5");
+      formData.append("model", "gpt-image-2.6-flare");
       formData.append("image", inputImageBlob, "image.png");
       formData.append("prompt", finalPrompt);
       formData.append("size", imageSize);
       formData.append("n", "1");
-      formData.append("input_fidelity", "high");
       if (isPhotoPreset) formData.append("quality", "high");
 
 

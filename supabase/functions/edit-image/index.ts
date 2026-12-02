@@ -104,12 +104,11 @@ serve(async (req) => {
       const inputImageBlob = await imgResp.blob();
 
       const formData = new FormData();
-      formData.append("model", "gpt-image-1.5");
+      formData.append("model", "gpt-image-2.6-flare");
       formData.append("image", new Blob([inputImageBlob], { type: "image/png" }), "image.png");
       formData.append("prompt", editPrompt);
       formData.append("size", imageSize);
       formData.append("n", "1");
-      formData.append("input_fidelity", "high");
       formData.append("output_format", "png");
 
       console.log("Step 2: Applying elements with Edits API, prompt:", editPrompt);
@@ -183,7 +182,7 @@ serve(async (req) => {
       }
 
       const formData = new FormData();
-      formData.append("model", "gpt-image-1.5");
+      formData.append("model", "gpt-image-2.6-flare");
       // Re-fetch image since we consumed the blob for vision
       const imgResp2 = await fetch(imageUrl);
       if (!imgResp2.ok) throw new Error("Failed to re-download input image");
@@ -243,7 +242,6 @@ serve(async (req) => {
       formData.append("prompt", editPromptText);
       formData.append("size", imageSize);
       formData.append("n", "1");
-      formData.append("input_fidelity", "high");
       formData.append("output_format", "png");
 
       const response = await fetch("https://api.openai.com/v1/images/edits", {

@@ -46,7 +46,7 @@ async function generateStageImage(
   size: string
 ): Promise<string> {
   const formData = new FormData();
-  formData.append("model", "gpt-image-1");
+  formData.append("model", "gpt-image-2.6-flare");
   formData.append("image", new Blob([imageBlob], { type: "image/png" }), "image.png");
   formData.append("prompt", prompt);
   formData.append("size", size);
