@@ -1,0 +1,50 @@
+project_id = "your-supabase-project-id"
+
+[functions.generate-sketch]
+verify_jwt = false
+
+[functions.edit-image]
+verify_jwt = false
+
+[functions.suggest-refinements]
+verify_jwt = false
+
+[functions.generate-variations]
+verify_jwt = false
+
+[functions.upscale-to-highres]
+verify_jwt = false
+
+[functions.generate-thumbnails]
+verify_jwt = false
+
+[functions.convert-to-chiaroscuro]
+verify_jwt = false
+
+[functions.apply-lighting]
+verify_jwt = false
+
+[functions.apply-mood-palette]
+verify_jwt = false
+
+[functions.suggest-moods]
+verify_jwt = false
+
+[functions.combine-stylistic-explorations]
+verify_jwt = false
+
+[functions.autocomplete-colors]
+verify_jwt = false
+
+[functions.apply-colors-with-mask]
+verify_jwt = false
+
+[functions.decompose-image]
+verify_jwt = false
+
+[functions.generate-palette-from-vibe]
+verify_jwt = false
+
+
+[functions.estimate-lighting]
+verify_jwt = false

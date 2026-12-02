@@ -1,0 +1,104 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    --background: 0 0% 98%;
+    --foreground: 0 0% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 10%;
+
+    --primary: 217 100% 50%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 0 0% 100%;
+    --secondary-foreground: 217 100% 50%;
+
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 55%;
+
+    --accent: 217 100% 50%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 217 100% 50%;
+    --input: 217 100% 50%;
+    --ring: 217 100% 50%;
+
+    --radius: 1.25rem;
+
+    --gradient-primary: linear-gradient(135deg, hsl(217 100% 50%), hsl(217 100% 60%));
+    --gradient-accent: linear-gradient(135deg, hsl(195 100% 50%), hsl(217 100% 50%));
+    --shadow-glow: 0 0 40px hsl(217 100% 50% / 0.3);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  button {
+    transition: var(--transition-smooth);
+  }
+}
+
+@keyframes blur-reveal {
+  0%, 100% { backdrop-filter: blur(30px); opacity: 0.85; }
+  50% { backdrop-filter: blur(8px); opacity: 0.6; }
+}
+
+.animate-blur-reveal {
+  animation: blur-reveal 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  background: hsl(var(--background) / 0.15);
+}
+
+/* Walkthrough caret arrows */
+.walkthrough-caret {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  transform-origin: center;
+}
+.walkthrough-caret.caret-bottom {
+  bottom: -5px;
+  transform: translateX(-50%) rotate(45deg);
+  border-top: none;
+  border-left: none;
+}
+.walkthrough-caret.caret-top {
+  top: -5px;
+  transform: translateX(-50%) rotate(45deg);
+  border-bottom: none;
+  border-right: none;
+}
+.walkthrough-caret.caret-left {
+  left: -5px;
+  transform: translateY(-50%) rotate(45deg);
+  border-top: none;
+  border-right: none;
+}
+.walkthrough-caret.caret-right {
+  right: -5px;
+  transform: translateY(-50%) rotate(45deg);
+  border-bottom: none;
+  border-left: none;
+}
