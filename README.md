@@ -105,6 +105,25 @@ This release uses newer models than the paper's study, because some of the study
 - **Palettes, style suggestions, and lighting:** Google `gemini-flash-latest` and `gemini-flash-lite-latest`. The paper used Gemini 2.5 Flash and Flash-Lite, which new API keys can no longer use.
 - **Prompt construction and suggestions:** OpenAI GPT-4.1, GPT-4.1-mini, and GPT-4o, as in the paper. OpenAI plans to shut them down on January 14, 2027.
 
+## Citation
+
+If you use Creo in your research, please cite:
+
+```bibtex
+@inproceedings{desimone2027creo,
+  author    = {De Simone, Zoe and Boggust, Angie and Durand, Fredo and Wilson, Ashia and Satyanarayan, Arvind},
+  title     = {Creo: From One-Shot Image Generation to Progressive, Co-Creative Ideation},
+  booktitle = {Proceedings of the 32nd International Conference on Intelligent User Interfaces},
+  series    = {IUI '27},
+  year      = {2027},
+  location  = {Helsinki, Finland},
+  publisher = {Association for Computing Machinery},
+  address   = {New York, NY, USA},
+  isbn      = {979-8-4007-2765-8},
+  doi       = {10.1145/3817122.3872915}
+}
+```
+
 ## License
 
 Released under the [MIT License](LICENSE).
