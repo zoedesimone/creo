@@ -27,24 +27,13 @@ This repository accompanies the IUI 2027 paper *Creo: From One-Shot Image Genera
 
 Run all commands from the root of this repository.
 
-### Where each key goes
-
-Creo uses two kinds of keys, and they go in different places:
-
-| Key | Where it goes |
-|---|---|
-| Supabase project ID, URL, and publishable (anon) key | `.env` in this repository (step 2) |
-| OpenAI and Gemini API keys | Supabase Edge Function secrets (step 4) |
-
-### Steps
-
 1. Install dependencies:
 
    ```sh
    npm install
    ```
 
-2. Create a project at [supabase.com](https://supabase.com/dashboard) (the free plan is enough). Write down the database password you choose; step 3 asks for it. Then create your `.env` file from the template:
+2. Create a project at [supabase.com](https://supabase.com/dashboard) (the free plan is enough). Write down the database password you choose; step 3 asks for it. Then create a `.env` file from the template. It holds your Supabase project ID, URL, and publishable key:
 
    ```sh
    cp .env.example .env
@@ -70,12 +59,12 @@ Creo uses two kinds of keys, and they go in different places:
 
    `supabase login` opens a browser window to sign in. `supabase link` asks for the database password from step 2; if you have lost it, reset it under **Project Settings > Database**.
 
-4. Add your API keys as Edge Function secrets, then deploy the functions.
+4. Add your OpenAI and Gemini API keys as Supabase Edge Function secrets (not in `.env`), then deploy the functions.
 
    - OpenAI key: create one at [platform.openai.com/api-keys](https://platform.openai.com/api-keys). The account needs API credit (see Requirements).
    - Gemini key: create one at [Google AI Studio](https://aistudio.google.com/apikey).
 
-   In the Supabase dashboard, go to **Edge Functions > Secrets** and add two secrets named exactly `OPENAI_API_KEY` and `GEMINI_API_KEY`. (or run `supabase secrets set OPENAI_API_KEY=... GEMINI_API_KEY=...`) Then deploy:
+   In the Supabase dashboard, go to **Edge Functions > Secrets** and add two secrets named exactly `OPENAI_API_KEY` and `GEMINI_API_KEY`, or run `supabase secrets set OPENAI_API_KEY=... GEMINI_API_KEY=...`. Then deploy:
 
    ```sh
    supabase functions deploy --use-api
