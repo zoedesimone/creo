@@ -1486,11 +1486,14 @@ const Index = () => {
       const backgroundRule = (await hasWhiteBackground(opaqueBase))
         ? `CRITICAL BACKGROUND RULE: The image has a white background. You MUST keep it as pure clean white (#FFFFFF). Do NOT simulate paper texture, paper grain, canvas weave, parchment, or any surface material in the background. The white background must remain completely flat, untextured, and empty. Only apply the medium's surface treatment (line quality, brush texture, material appearance) to the SUBJECTS and OBJECTS in the image — never to the background.`
         : `CRITICAL BACKGROUND RULE: Keep the background's color, brightness, and content as in the input image. Do NOT lighten, whiten, remove, or replace the background.`;
+      // Photo styles use the server's photo presets (detailed photographic prompt,
+      // high quality). Other media use the custom prompt below.
+      const isPhotoStyle = PHOTO_STYLES.includes(styleId);
       const { data, error } = await supabase.functions.invoke("apply-mood-palette", {
-        body: { imageUrl: opaqueBase, customPrompt: `Apply ${styleLabel} medium (${styleDescription}) to this image. ${colorConstraint} ${backgroundRule} Preserve the exact composition, layout, subjects, poses, and spatial arrangement.`, aspectRatio }
+        body: isPhotoStyle ? { imageUrl: opaqueBase, preset: styleId, aspectRatio } : { imageUrl: opaqueBase, customPrompt: `Apply ${styleLabel} medium (${styleDescription}) to this image. ${colorConstraint} ${backgroundRule} Preserve the exact composition, layout, subjects, poses, and spatial arrangement.`, aspectRatio }
       });
       if (error) throw error;
-      const styledImage = await restoreColorsAfterStyle(opaqueBase, data.imageUrl);
+      const styledImage = await restoreColorsAfterStyle(opaqueBase, data.imageUrl, styleId);
       const styleSettings: StyleStageSettings = { styleId, styleLabel, styleDescription };
       const newId = `img-${Date.now()}`;
       const reasoning = data.promptUsed || undefined;
@@ -1570,9 +1573,9 @@ const Index = () => {
   // Restore the colors of the image sent to the model (referenceUrl) in the
   // model's output, keeping its light, shadow, and texture.
   // Returns a storage URL (or a data URL if the upload fails).
-  const restoreColors = async (referenceUrl: string, outputUrl: string, prefix: string): Promise<string> => {
+  const restoreColors = async (referenceUrl: string, outputUrl: string, prefix: string, strength = 1): Promise<string> => {
     try {
-      const lockedDataUrl = await lockColors(referenceUrl, outputUrl);
+      const lockedDataUrl = await lockColors(referenceUrl, outputUrl, strength);
       const blob = await (await fetch(lockedDataUrl)).blob();
       const filename = `${prefix}-colorlock-${Date.now()}-${crypto.randomUUID()}.png`;
       const { error: uploadError } = await supabase.storage
@@ -1587,8 +1590,13 @@ const Index = () => {
   };
   const restoreColorsAfterLighting = (referenceUrl: string, litUrl: string) =>
     preserveLightingColors ? restoreColors(referenceUrl, litUrl, "lighting") : Promise.resolve(litUrl);
-  const restoreColorsAfterStyle = (referenceUrl: string, styledUrl: string) =>
-    preserveStyleColors ? restoreColors(referenceUrl, styledUrl, "style") : Promise.resolve(styledUrl);
+  // Photo styles get a half-strength lock: the full lock pulls the illustration's
+  // flat colors back in, which makes the result look less like a photograph.
+  const PHOTO_STYLES = ["photoreal", "editorial-photo"];
+  const restoreColorsAfterStyle = (referenceUrl: string, styledUrl: string, styleId?: string) =>
+    preserveStyleColors
+      ? restoreColors(referenceUrl, styledUrl, "style", PHOTO_STYLES.includes(styleId ?? "") ? 0.5 : 1)
+      : Promise.resolve(styledUrl);
 
   const handleApplyLighting = async (lightSources: any[], customPrompt?: string) => {
     if (!currentImage) {toast.error("No image available");return;}
@@ -1848,16 +1856,18 @@ const Index = () => {
           } else {
             // No previous styled image — fall back to text prompt
             const { data, error } = await supabase.functions.invoke("apply-mood-palette", {
-              body: {
-                imageUrl: workingImage,
-                customPrompt: `Transform this image into ${styleLabel} style: ${styleDescription}`,
-                aspectRatio
-              }
+              body: PHOTO_STYLES.includes(settings.style.styleId)
+                ? { imageUrl: workingImage, preset: settings.style.styleId, aspectRatio }
+                : {
+                    imageUrl: workingImage,
+                    customPrompt: `Transform this image into ${styleLabel} style: ${styleDescription}`,
+                    aspectRatio
+                  }
             });
             if (error) throw error;
             workingImage = data.imageUrl;
           }
-          workingImage = await restoreColorsAfterStyle(styleInputImage, workingImage);
+          workingImage = await restoreColorsAfterStyle(styleInputImage, workingImage, settings.style.styleId);
 
           const newItem: HistoryItem = {
             id: `img-${Date.now()}-style`,
