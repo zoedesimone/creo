@@ -328,3 +328,35 @@ export async function compositeStack(
   ctx.globalAlpha = 1;
   return canvas.toDataURL("image/png");
 }
+
+/**
+ * Whether an image has a white background: at least 60% of the pixels in a
+ * band around its edges are near-white and nearly neutral.
+ */
+export async function hasWhiteBackground(url: string): Promise<boolean> {
+  const img = await loadImage(url);
+  const w = 256;
+  const h = Math.max(1, Math.round((img.naturalHeight / img.naturalWidth) * w));
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(img, 0, 0, w, h);
+  const data = ctx.getImageData(0, 0, w, h).data;
+  const band = Math.max(2, Math.round(Math.min(w, h) * 0.04));
+  let white = 0;
+  let total = 0;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (x >= band && x < w - band && y >= band && y < h - band) continue;
+      const p = (y * w + x) * 4;
+      const lo = Math.min(data[p], data[p + 1], data[p + 2]);
+      const hi = Math.max(data[p], data[p + 1], data[p + 2]);
+      if (lo >= 235 && hi - lo <= 12) white++;
+      total++;
+    }
+  }
+  return white / total >= 0.6;
+}

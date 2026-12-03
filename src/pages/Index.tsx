@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { computeDiff, compositeStack, opaqueComposite, type CompositeLayer } from "@/lib/diffComposite";
+import { computeDiff, compositeStack, opaqueComposite, hasWhiteBackground, type CompositeLayer } from "@/lib/diffComposite";
 import { type DetectedObject } from "@/components/LightingControls";
 import { type RegionSelection } from "@/components/LightingEditor";
 import { exampleWorkflows } from "@/data/exampleWorkflows";
@@ -1483,8 +1483,11 @@ const Index = () => {
       const colorConstraint = hasColorLayer
         ? `Preserve the EXACT same colors, color palette, and color grading — do NOT shift, desaturate, or recolor anything.`
         : `The image has NO color applied — it is black and white. You MUST keep the output strictly black and white (grayscale). Do NOT add, introduce, or hallucinate any colors whatsoever.`;
+      const backgroundRule = (await hasWhiteBackground(opaqueBase))
+        ? `CRITICAL BACKGROUND RULE: The image has a white background. You MUST keep it as pure clean white (#FFFFFF). Do NOT simulate paper texture, paper grain, canvas weave, parchment, or any surface material in the background. The white background must remain completely flat, untextured, and empty. Only apply the medium's surface treatment (line quality, brush texture, material appearance) to the SUBJECTS and OBJECTS in the image — never to the background.`
+        : `CRITICAL BACKGROUND RULE: Keep the background's color, brightness, and content as in the input image. Do NOT lighten, whiten, remove, or replace the background.`;
       const { data, error } = await supabase.functions.invoke("apply-mood-palette", {
-        body: { imageUrl: opaqueBase, customPrompt: `Apply ${styleLabel} medium (${styleDescription}) to this image. ${colorConstraint} CRITICAL BACKGROUND RULE: If the image has a white or blank background, you MUST keep it as pure clean white (#FFFFFF). Do NOT simulate paper texture, paper grain, canvas weave, parchment, or any surface material in the background. The white background must remain completely flat, untextured, and empty. Only apply the medium's surface treatment (line quality, brush texture, material appearance) to the SUBJECTS and OBJECTS in the image — never to the background. Preserve the exact composition, layout, subjects, poses, and spatial arrangement.`, aspectRatio }
+        body: { imageUrl: opaqueBase, customPrompt: `Apply ${styleLabel} medium (${styleDescription}) to this image. ${colorConstraint} ${backgroundRule} Preserve the exact composition, layout, subjects, poses, and spatial arrangement.`, aspectRatio }
       });
       if (error) throw error;
       const styledImage = await restoreColorsAfterStyle(opaqueBase, data.imageUrl);
