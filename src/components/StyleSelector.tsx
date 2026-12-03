@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Check, Loader2 } from "lucide-react";
 
 export interface StyleOption {
@@ -25,9 +27,11 @@ interface StyleSelectorProps {
   selectedStyle: string | null;
   onApplyStyle: (styleId: string, styleLabel: string, styleDescription: string) => void;
   isApplying: boolean;
+  preserveColors?: boolean;
+  onPreserveColorsChange?: (value: boolean) => void;
 }
 
-export const StyleSelector = ({ selectedStyle, onApplyStyle, isApplying }: StyleSelectorProps) => {
+export const StyleSelector = ({ selectedStyle, onApplyStyle, isApplying, preserveColors = true, onPreserveColorsChange }: StyleSelectorProps) => {
   const [hoveredStyle, setHoveredStyle] = useState<string | null>(null);
   const [customMedium, setCustomMedium] = useState("");
 
@@ -39,6 +43,23 @@ export const StyleSelector = ({ selectedStyle, onApplyStyle, isApplying }: Style
 
   return (
     <div className="space-y-3">
+      {onPreserveColorsChange && (
+        <div className="pb-1">
+          <div className="flex items-center justify-between">
+            <Label htmlFor="preserve-style-colors" className="text-xs font-medium">
+              Preserve colors
+            </Label>
+            <Switch
+              id="preserve-style-colors"
+              checked={preserveColors}
+              onCheckedChange={onPreserveColorsChange}
+            />
+          </div>
+          <p className="text-xs text-muted-foreground mt-1">
+            Keeps the colors from the previous stage and only changes the medium.
+          </p>
+        </div>
+      )}
       <h4 className="text-xs font-semibold text-muted-foreground uppercase">Medium</h4>
       <div className="space-y-1.5">
         {MEDIUM_OPTIONS.map((medium) => {

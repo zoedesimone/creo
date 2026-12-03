@@ -1,10 +1,10 @@
 /**
- * Color lock for the lighting stage.
+ * Color lock for the lighting and style stages.
  *
- * The image model re-renders every pixel when it adds lighting, so hues and
- * saturation drift away from the colors chosen in the Color stage. This
- * keeps the model's lighting (the luminance of the lit image) and restores
- * the colors of the image that was sent to it.
+ * The image model re-renders every pixel, so hues and saturation drift away
+ * from the colors of the image it was given. This keeps the model's output
+ * luminance (its light, shadow, and texture) and restores the colors of the
+ * image that was sent to it.
  *
  * Works in linear RGB: neutral light scales R, G, and B by the same factor,
  * which leaves chromaticity (R, G, B divided by their sum) unchanged. For
@@ -15,6 +15,11 @@
  * correction is blurred before it is applied. A per-pixel copy would leave
  * colored halos where an edge moved. The blur is weighted by brightness,
  * because the chromaticity of near-black pixels is noise.
+ *
+ * Where the model made an area much brighter than the input (for example, a
+ * dark background turned white), the input's chromaticity would turn into an
+ * oversaturated color, so the correction fades out there and the model's
+ * colors are kept.
  */
 
 function loadImage(url: string): Promise<HTMLImageElement> {
@@ -87,8 +92,8 @@ function blur(field: Float32Array, w: number, h: number, r: number, tmp: Float32
 }
 
 /**
- * Restore the colors of `referenceUrl` in `litUrl`, keeping the lit image's
- * lighting. Returns a PNG data URL the size of the lit image.
+ * Restore the colors of `referenceUrl` in `litUrl` (the model's output),
+ * keeping its luminance. Returns a PNG data URL the size of the output.
  *
  * @param strength 0 keeps the lit image as is; 1 restores the reference colors fully.
  */
@@ -108,6 +113,7 @@ export async function lockColors(
   const dr = new Float32Array(n);
   const dg = new Float32Array(n);
   const wt = new Float32Array(n);
+  const conf = new Float32Array(n);
   const litCr = new Float32Array(n);
   const litCg = new Float32Array(n);
   const litY = new Float32Array(n);
@@ -122,6 +128,9 @@ export async function lockColors(
     litCg[i] = lcg;
     litY[i] = LR * lR + LG * lG + LB * lB;
     const weight = Math.min(rSum, lSum);
+    // Full correction up to 3x brighter than the input, none beyond 6x.
+    const rY = LR * rR + LG * rG + LB * rB;
+    conf[i] = Math.min(1, Math.max(0, 2.585 - Math.log2((litY[i] + 1e-4) / (rY + 1e-4))));
     wt[i] = weight;
     dr[i] = weight * (rR / rSum - lcr);
     dg[i] = weight * (rG / rSum - lcg);
@@ -132,14 +141,16 @@ export async function lockColors(
   blur(dr, w, h, radius, tmp);
   blur(dg, w, h, radius, tmp);
   blur(wt, w, h, radius, tmp);
+  blur(conf, w, h, radius, tmp);
 
   const out = new Uint8ClampedArray(n * 4);
   for (let i = 0, p = 0; i < n; i++, p += 4) {
     const weight = wt[i];
     let cr = litCr[i], cg = litCg[i];
     if (weight > 1e-4) {
-      cr += (strength * dr[i]) / weight;
-      cg += (strength * dg[i]) / weight;
+      const k = strength * conf[i];
+      cr += (k * dr[i]) / weight;
+      cg += (k * dg[i]) / weight;
     }
     let cb = 1 - cr - cg;
     cr = Math.max(0, cr); cg = Math.max(0, cg); cb = Math.max(0, cb);

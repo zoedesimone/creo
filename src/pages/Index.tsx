@@ -217,6 +217,7 @@ const Index = () => {
   const [lightingSettings, setLightingSettings] = useState<any | null>(null);
   const [isApplyingLighting, setIsApplyingLighting] = useState(false);
   const [preserveLightingColors, setPreserveLightingColors] = useState(true);
+  const [preserveStyleColors, setPreserveStyleColors] = useState(true);
   const [lightSources, setLightSources] = useState<import("@/components/LightingEditor").LightSource[]>([{
     id: '1', name: 'Light 1', lightX: 0.7, lightY: 0.3, angle: 135, lightType: 'directional', coneAngle: 30, intensity: 70
   }]);
@@ -1486,22 +1487,23 @@ const Index = () => {
         body: { imageUrl: opaqueBase, customPrompt: `Apply ${styleLabel} medium (${styleDescription}) to this image. ${colorConstraint} CRITICAL BACKGROUND RULE: If the image has a white or blank background, you MUST keep it as pure clean white (#FFFFFF). Do NOT simulate paper texture, paper grain, canvas weave, parchment, or any surface material in the background. The white background must remain completely flat, untextured, and empty. Only apply the medium's surface treatment (line quality, brush texture, material appearance) to the SUBJECTS and OBJECTS in the image — never to the background. Preserve the exact composition, layout, subjects, poses, and spatial arrangement.`, aspectRatio }
       });
       if (error) throw error;
+      const styledImage = await restoreColorsAfterStyle(opaqueBase, data.imageUrl);
       const styleSettings: StyleStageSettings = { styleId, styleLabel, styleDescription };
       const newId = `img-${Date.now()}`;
       const reasoning = data.promptUsed || undefined;
       if (reasoning) setLastReasoning(reasoning);
 
       // Compute diff against the base image used
-      const diffUrl = await computeDiff(baseImage, data.imageUrl);
+      const diffUrl = await computeDiff(baseImage, styledImage);
 
       const newItem: HistoryItem = {
-        id: newId, url: diffUrl, fullUrl: data.imageUrl,
+        id: newId, url: diffUrl, fullUrl: styledImage,
         parentId: currentId, isDiff: true,
         prompt: `Applied ${styleLabel} style`,
         timestamp: Date.now(), stage: 'mood',
         stageSettings: styleSettings, reasoning
       };
-      setCurrentImage(data.imageUrl);
+      setCurrentImage(styledImage);
       setCurrentId(newId);
       setHistory([...history, newItem]);
       setSelectedStyle(styleId);
@@ -1562,14 +1564,14 @@ const Index = () => {
     handleApplyLighting(lightSources, regionPrompt);
   };
 
-  // Restore the Color-stage colors in a lit image, keeping the model's lighting.
+  // Restore the colors of the image sent to the model (referenceUrl) in the
+  // model's output, keeping its light, shadow, and texture.
   // Returns a storage URL (or a data URL if the upload fails).
-  const restoreColorsAfterLighting = async (referenceUrl: string, litUrl: string): Promise<string> => {
-    if (!preserveLightingColors) return litUrl;
+  const restoreColors = async (referenceUrl: string, outputUrl: string, prefix: string): Promise<string> => {
     try {
-      const lockedDataUrl = await lockColors(referenceUrl, litUrl);
+      const lockedDataUrl = await lockColors(referenceUrl, outputUrl);
       const blob = await (await fetch(lockedDataUrl)).blob();
-      const filename = `lighting-colorlock-${Date.now()}-${crypto.randomUUID()}.png`;
+      const filename = `${prefix}-colorlock-${Date.now()}-${crypto.randomUUID()}.png`;
       const { error: uploadError } = await supabase.storage
         .from("sketch-images")
         .upload(filename, blob, { contentType: "image/png", cacheControl: "3600" });
@@ -1577,9 +1579,13 @@ const Index = () => {
       return supabase.storage.from("sketch-images").getPublicUrl(filename).data.publicUrl;
     } catch (err) {
       console.warn("Color lock failed, keeping the model's colors:", err);
-      return litUrl;
+      return outputUrl;
     }
   };
+  const restoreColorsAfterLighting = (referenceUrl: string, litUrl: string) =>
+    preserveLightingColors ? restoreColors(referenceUrl, litUrl, "lighting") : Promise.resolve(litUrl);
+  const restoreColorsAfterStyle = (referenceUrl: string, styledUrl: string) =>
+    preserveStyleColors ? restoreColors(referenceUrl, styledUrl, "style") : Promise.resolve(styledUrl);
 
   const handleApplyLighting = async (lightSources: any[], customPrompt?: string) => {
     if (!currentImage) {toast.error("No image available");return;}
@@ -1824,6 +1830,7 @@ const Index = () => {
             ? `matching aesthetic from previous style layer ("${styleLabel}")`
             : `applying "${styleLabel}" style from text description`;
           toast.info(`✨ Style: ${refStyleDesc}`);
+          const styleInputImage = workingImage;
 
           if (originalStyledImage) {
             const { data, error } = await supabase.functions.invoke("apply-mood-palette", {
@@ -1847,6 +1854,7 @@ const Index = () => {
             if (error) throw error;
             workingImage = data.imageUrl;
           }
+          workingImage = await restoreColorsAfterStyle(styleInputImage, workingImage);
 
           const newItem: HistoryItem = {
             id: `img-${Date.now()}-style`,
@@ -2136,7 +2144,9 @@ const Index = () => {
   <StyleSelector
     selectedStyle={selectedStyle}
     onApplyStyle={handleApplyStyle}
-    isApplying={isApplyingStyle} />;
+    isApplying={isApplyingStyle}
+    preserveColors={preserveStyleColors}
+    onPreserveColorsChange={setPreserveStyleColors} />;
 
   // Layer panel content for right sidebar — one row per history item
   const layerStageLabels: Record<string, string> = {
