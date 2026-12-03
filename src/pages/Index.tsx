@@ -295,6 +295,19 @@ const Index = () => {
     const styleItem = [...history].reverse().find((h) => h.stage === 'mood' && h.stageSettings);
     if (styleItem?.stageSettings) effectiveSettings.style = styleItem.stageSettings as StyleStageSettings;
   }
+  // Layers made without saved settings (example workflows, chiaroscuro
+  // conversion) still propagate: these stages re-apply by matching the
+  // previous layer's image, so default settings are enough.
+  const hasLayer = (stage: WorkflowStage) => history.some((h) => h.stage === stage && (h.fullUrl || h.url));
+  if (!effectiveSettings.color && hasLayer('color')) {
+    effectiveSettings.color = { type: 'manual-save', palette: [] };
+  }
+  if (!effectiveSettings.lighting && hasLayer('lighting')) {
+    effectiveSettings.lighting = { lightSources: [] };
+  }
+  if (!effectiveSettings.style && hasLayer('mood')) {
+    effectiveSettings.style = { styleId: 'custom', styleLabel: 'previous style', styleDescription: '' };
+  }
   const allDownstream = getDownstreamStages(currentStage);
   const canPropagate = allDownstream.length > 0 && !isPropagating;
 
